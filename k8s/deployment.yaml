@@ -15,8 +15,8 @@ spec:
         app: trend
     spec:
       containers:
-      - name: trend-container
-        image: YOUR_DOCKERHUB_USERNAME/trend-app:latest # Will be replaced dynamically in pipeline
+      - name: trend
+        image: YOUR_DOCKERHUB_USERNAME/trend-app:latest
         ports:
         - containerPort: 3000
 
