@@ -80,7 +80,7 @@ resource "aws_iam_role" "jenkins_eks_role" {
         Action = "sts:AssumeRole"
         Effect = "Allow"
         Principal = {
-          Service = "://amazonaws.com"
+          Service = "ec2.amazonaws.com"
         }
       }
     ]
@@ -102,43 +102,38 @@ resource "aws_iam_instance_profile" "jenkins_profile" {
 
 # EC2 Instance for Jenkins Master
 resource "aws_instance" "jenkins_server" {
-  ami                    = "ami-0d351f1b760a30161" 
-  instance_type          = "t3.medium"
+  ami                    = "ami-01a18c38ece67e620" 
+  instance_type          = "t3.small"
   subnet_id              = aws_subnet.public_subnet.id
   vpc_security_group_ids = [aws_security_group.jenkins_sg.id]
   key_name               = "mykey" 
   iam_instance_profile   = aws_iam_instance_profile.jenkins_profile.name
 
 
-  user_data = <<-EOF
+    user_data = <<-EOF
               #!/bin/bash
-            sudo yum update -y
-            #install java for Jenkins
-            sudo yum install java-21-amazon-corretto -y
-	      		sudo wget -O /etc/yum.repos.d/jenkins.repo     https://pkg.jenkins.io/rpm-stable/jenkins.repo
-			      sudo rpm --import https://pkg.jenkins.io/rpm-stable/jenkins.io-2026.key
-			      sudo yum upgrade
-			      sudo yum install jenkins -y
-			      sudo systemctl daemon-reload
-			      sudo systemctl enable jenkins
-			      sudo systemctl start Jenkins
-			      # Install Docker
-			      sudo yum install -y docker
-			      sudo systemctl enable docker
-			      sudo systemctl start docker
+              # Update packages
+              dnf update -y
+              dnf install -y java-17-amazon-corretto-devel docker unzip
+              
+              # Start Docker
+              systemctl start docker
+              systemctl enable docker
+              
+              sudo yum install java-21-amazon-corretto -y
+              sudo wget -O /etc/yum.repos.d/jenkins.repo     https://pkg.jenkins.io/rpm-stable/jenkins.repo
+              sudo rpm --import https://pkg.jenkins.io/rpm-stable/jenkins.io-2026.key
+              sudo yum upgrade
+              sudo yum install jenkins -y
+              sudo systemctl daemon-reload
+              
+              # Permissions and Service Start
+              usermod -aG docker jenkins
 
-			      # Configure Docker permissions (Add jenkins and ec2-user to docker group)
-			      sudo usermod -aG docker jenkins
-			      sudo usermod -aG docker ec2-user
-
-			      # Restart services to apply group/permission policies cleanly
-			      sudo systemctl restart docker
-			      sudo systemctl restart jenkins
-
-            # Install Kubectl
-            curl -LO "https://k8s.io(curl -L -s https://k8s.io)/bin/linux/amd64/kubectl"
-            sudo install -o root -g root -m 0755 kubectl /usr/local/bin/kubectl
-            EOF
+              systemctl enable jenkins
+              systemctl start jenkins
+              EOF
+    
 
   tags = { Name = "Jenkins-Master" }
 }
