@@ -18,5 +18,5 @@ spec:
       - name: trend
         image: YOUR_DOCKERHUB_USERNAME/trend-app:latest
         ports:
-        - containerPort: 3000
+        - containerPort: 80
 
